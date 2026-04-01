@@ -1,0 +1,27 @@
+
+  0				Ist: 0- representa minimos quadrados ponderados
+
+  1			RegConf: 1- determina a região de confiança com Enxame; 0 não faz
+
+  500			Número máximo de iterações
+  100		    Número de partículas
+  1.5,  1.5		C1, C2	Parâmetros do Enxame
+  0.95, 0.75	Wo, Wf	Parâmetros do Enxame
+  1.5			Restrição do passo
+  0.25			Parâmetro de Bailey
+  1.d-10		Tolerância da função objetivo
+  1.d-5			Tolerância do passo
+  0.95			Nível de confiança
+
+  03							Npar
+0.224d0
+-1.0d0
+-0.141d0
+0.d0,3.0d0
+-2.d0,-0.1d0
+-1.d0,0.0d0					Esse precisa ser negativo ou da erro na DASSL 
+1.d-8						Perturbação de Par1 para o cálculo de derivadas
+1.d-8
+1.d-8
+
+

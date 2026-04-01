@@ -1,0 +1,18 @@
+
+     RESULTADOS DA ESTIMACAO
+
+   Numero de Experimentos = 1
+   Numero de Variáveis de Entrada = 3
+   Numero de Variáveis de Saida = 31
+
+ Numero de Iteracoes = 0
+ Funcao Objetivo = 4.823418e+01
+ Graus de Liberdade = 2.800000e+01
+ Chi2 superior = 4.446079e+01
+ Chi2 inferior = 1.530786e+01
+
+   Parâmetros Estimados, Limites de Confiança e Desvio Padrão
+          Param          LimInf          LimSup         DesvPad
+   Param(01) = 2.000000e-01  -4.096814e+19  4.096814e+19  1.000000e+20
+   Param(02) = -1.931820e+00  3.957155e+20  -3.957155e+20  1.000000e+20
+   Param(03) = -1.116492e-01  2.287030e+19  -2.287030e+19  1.000000e+20

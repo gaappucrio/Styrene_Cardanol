@@ -1,0 +1,166 @@
+!-------------------------------------------------------------------
+! Subrotina do modelo
+!-------------------------------------------------------------------
+SUBROUTINE Modelo(IMOD,NVent,NVsai,NPar,VarEnt,VarSai,Param)
+!
+USE Variaveis, ONLY: TEMPO, NEXP, tp
+USE VarIntegra
+IMPLICIT NONE
+!
+!Variáveis fixas do estimador
+INTEGER, INTENT(IN)  :: IMOD, NVent, NVsai, NPar
+REAL(8), INTENT(IN)  :: VarEnt(NVent), Param(NPar)
+REAL(8), INTENT(OUT) :: VarSai(NVsai)
+!REAL(8) tempo(NVsai)
+!
+!Variáveis do integrador (DDassl)
+!================================
+INTEGER :: tinicial, tfinal                            !tempo inicial e final de integração
+INTEGER :: np, i, j, k, kk                             !numero de pontos de integração e contadores
+REAL*8 :: dt, t, tout, tol                             !passo de integração 
+INTEGER :: idid, ires                                  !parâmetros do integrador 
+INTEGER, DIMENSION(15)  :: info                        !parâmetros do integrador
+INTEGER, DIMENSION(liw) :: iwork                       !parâmetros do integrador
+INTEGER, DIMENSION(neq) :: ipar                        !parâmetros do integrador
+REAL*8, DIMENSION(lrw)  :: rwork                       !parâmetros do integrador
+REAL*8, DIMENSION(Npar)  :: rpar                        !parâmetros do integrador
+REAL*8, DIMENSION(neq)  :: y                           !variaveis que estao sendo integradas
+REAL*8, DIMENSION(neq)  :: yprime                      !Derivadas das  variáveis a ser integradas
+REAL*8, DIMENSION(neq)  :: delta                       !Resíduos das equações diferenciais
+REAL*8, DIMENSION(neq)  :: rtol, atol                  !precisões relativa e absoluta do erro de integração
+EXTERNAL JAC, RES                                      !Rotinas com o modelo e matriz jacobiana numérica
+EXTERNAL psol	     ! nome das rotinas vazias com a matriz jacobiana (jac) e para metodo de Krilow (psol)
+!
+!Rpar(Npar+1:Npar+NVent) = VarEnt
+!tempo inicial
+t= 0.d0
+!
+!Condições iniciais
+!=============================
+Y(1) = VarEnt(1) ! concentração células X				
+Y(2) = VarEnt(2) ! concentração substrato S
+
+WRITE(*,*) 'CONDICOES INICIAIS', Y
+PAUSE
+
+!Parametros do modelo		
+!==============================
+rpar(1:Npar) = Param(1:Npar)
+    
+!	Inicializando a DASSL
+!Inicializando os valores dos Yprimes
+YPRIME(:)=0.0d0
+
+!Chamada da subrotina res
+CALL res(t,y,yprime,delta,ires,rpar,ipar)
+
+!zerando a dassl
+YPRIME(:)=-delta(:)
+
+!Chamada da subrotina res
+CALL res(t,y,yprime,delta,ires,rpar,ipar)
+write(*,*) 'delta', delta
+pause
+
+!Definição dos parâmetros do integrador (DDASSL)
+!================================================ 							 			
+Info(:)   = 0		    !Zera os info
+Info(2)   = 0	    	!RTol e ATol são vetores, só uso se houver diferentes valores de rtol e atol!!!
+!Info(7)  = 1	     	!Passo máximo de integração: RWork(2)
+!Info(8)  = 1		    !Passo de integração inicial: RWork(3)
+Info(10)  = 0		    !Garante que as concentrações sejam sempre positivas
+RTol	  = 1.0d-6		!Tolerância relativa 
+ATol	  = 1.0d-6		!Tolerância absoluta   * RTOL < ou = ATOL
+!RWork(2) = dt/10.0d0	!Tamanho máximo do passo de integração
+!RWork(3) = dt/500.0d0	!Tamanho do passo de integração inicial
+
+!	CHAMA DASSL DASSL-rotina de integração
+	!DO k = 1, NEXP
+	   DO i=1,NVsai/2
+!		tempo de saída
+		tout	= tp(i)
+	    DO kk=1,15
+           INFO(kk)=0
+        ENDDO
+		write(*,*) 'ANTES DA DASSL', y, tout
+		pause
+		30 CALL ddassl(res,neq,t,y,yprime,tout,info,rtol,atol,idid,rwork,lrw,iwork,liw,rpar,ipar,jac)
+        WRITE(*,*) 'DEPOIS DA DASSL'
+        PAUSE
+        IF (idid<0) THEN
+            WRITE(*,*) 'idid=',idid
+            pause
+            IF (idid.eq.-1) THEN
+	           info(1)=0
+	           GOTO 30
+            ELSE
+               WRITE(*,*)'end of execution - idid =',idid
+           	   !Penalização da Função Objetivo no caso de erro na rotina de integração
+			   VarSai = 1.d10
+               PAUSE
+            ENDIF
+        ENDIF
+		!VarSai(3*i-2) = Y(1)
+		!VarSai(3*i-1) = Y(2)
+	    write(*,*)t, Y
+	    pause
+	   END DO 
+    !ENDDO
+!
+RETURN
+END SUBROUTINE Modelo
+
+!**************************************************************************************************!
+!-------------------------------------------------------------------
+! Subrotina RES fornecida para a DASSL
+!-------------------------------------------------------------------
+SUBROUTINE res(t,y,yprime,delta,ires,rpar,ipar)
+!
+USE Variaveis, ONLY: npar
+USE VarIntegra
+USE DISCRMOD
+!
+IMPLICIT NONE
+!Declaracao de variaveis.
+!*res
+REAL*8  :: t
+INTEGER :: ires,i
+!*dassl
+INTEGER, DIMENSION(neq) :: ipar
+REAL*8, DIMENSION(neq) :: rpar
+REAL*8, DIMENSION(neq) :: y, yprime, delta
+! Variáveis do usuário
+REAL(8) R(neq), x, s 
+
+!x = y(1)
+!s = y(2)
+
+!Equacoes diferenciais do modelo de Lorenz
+!=========================================
+Call TAXAREAC(IMOD, Neq, NPAR, Y, rpar, R)
+
+delta(1) = yprime(1) - R(1)
+delta(2) = yprime(2) - R(2)
+!
+!WRITE(*,*)  Yprime, t
+!pause
+
+RETURN
+END SUBROUTINE res
+!
+!**************************************************************************************************
+!	Subrotina da matriz jacobiana numérica
+!	Jacobiana = matriz das derivadas primeiras da função em relação a y
+!
+SUBROUTINE jac(t,y,yprime,pd,cj,rpar,ipar)
+RETURN
+END SUBROUTINE jac
+!**************************************************************************************************
+!	Subrotina para método de Krilow
+!
+SUBROUTINE psol(neq,t,y,yprime,savr,wk,cj,wght,wp,iwp,b,eplin,ier,rpar,ipar)
+RETURN
+END SUBROUTINE psol
+!**************************************************************************************************
+
+
