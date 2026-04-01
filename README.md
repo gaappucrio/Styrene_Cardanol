@@ -64,9 +64,9 @@ To run a simulation, ensure that your configuration files (dadosexp.dat and dado
 Execute the main orchestrator script:
 Example EstimaParCinetico_T110_Copolimerizacao0.4g
 ```bash
-cd .\EstimaParCinetico_T110_Copolimerizacao0.4gCardanol\    
-cd .\EstimaParCinetico\
-cd .\Estimacao\
+cd EstimaParCinetico_T110_Copolimerizacao0.4gCardanol
+cd EstimaParCinetico
+cd Estimacao
 python principal.py
 ```
 Output Files
