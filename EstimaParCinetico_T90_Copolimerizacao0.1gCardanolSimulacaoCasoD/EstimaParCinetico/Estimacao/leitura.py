@@ -15,7 +15,7 @@ class FortranReader:
         if not os.path.exists(filepath):
             print(f"ERRO: Arquivo {filepath} não encontrado na pasta!")
             sys.exit(1)
-        with open(filepath, 'r') as f:
+        with open(filepath, 'r', encoding='latin-1') as f:
             for line in f:
                 linha_limpa = line.split('!')[0].replace(',', ' ')
                 nums = []
