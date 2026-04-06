@@ -1,4 +1,5 @@
 # Styrene-Cardanol Copolymerization: Kinetic Parameter Estimation
+Access the paper at: https://onlinelibrary.wiley.com/doi/10.1002/mren.201800065
 
 This repository contains a robust, Python-based simulator for estimating kinetic parameters in the copolymerization of Styrene and Cardanol. Originally developed in legacy Fortran, this project has been fully modernized into Python, leveraging the power of `NumPy` and `SciPy` while maintaining 100% mathematical fidelity to the original models.
 
